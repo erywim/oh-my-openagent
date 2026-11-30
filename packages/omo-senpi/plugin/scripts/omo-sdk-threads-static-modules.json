@@ -597,7 +597,6 @@
     "packages/omo-senpi/src/components/thread/tools/thread-row.ts",
     "packages/omo-senpi/src/components/thread/tools/thread-state.ts",
     "packages/omo-senpi/src/components/thread/tools/unknown-send.ts",
-    "packages/omo-senpi/src/components/thread/wake/closed-intake.ts",
     "packages/omo-senpi/src/components/thread/wake/lazy-same-device-wake.ts",
     "packages/omo-senpi/src/components/thread/worktree/failures.ts",
     "packages/senpi-task/src/agent-home.ts",

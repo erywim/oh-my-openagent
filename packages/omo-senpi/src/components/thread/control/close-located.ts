@@ -72,13 +72,17 @@ export async function closeLocated(
     })
   }
   if (located.kind === "not_live") {
-    if (sessions !== undefined && retirementHere(sessions, located.thread_id) !== undefined)
+    const before = sessions === undefined ? undefined : retirementHere(sessions, located.thread_id)
+    // A repeat close asks the engine again (an engine that missed the first close retires it now); a thread another
+    // device holds goes to that device below, whose own answer says whether it was already retired there.
+    if (before !== undefined && !(located.row !== undefined && holder !== undefined))
       return {
         kind: "ok",
         ...controlIdentity(located),
         dropped_deliveries: [],
         closed: false,
         reason: "already_retired",
+        ...(await engineRetired(located.thread_id)),
       }
     const held = store === undefined ? [] : await dropHeldOnClose(store, located, closeOptions(value))
     if (!Array.isArray(held)) return held as ThreadToolResult
@@ -99,8 +103,9 @@ export async function closeLocated(
       }
       const refused = holderRefusal(onHolder, device, located.thread_id)
       if (refused !== undefined) return refused
-      retire(located.thread_id)
-      if (onHolder.kind === "retired" && onHolder.already) return { ...answer, closed: false, reason: "already_retired" }
+      if (before === undefined) retire(located.thread_id)
+      if (before !== undefined || (onHolder.kind === "retired" && onHolder.already))
+        return { ...answer, closed: false, reason: "already_retired" }
       return {
         ...answer,
         closed: true,
