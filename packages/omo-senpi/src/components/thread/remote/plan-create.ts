@@ -44,10 +44,11 @@ export type LocalExisting =
    */
   | {
       readonly kind: "file"
-      readonly thread: string
       readonly sessionPath: string
       readonly name?: string
       readonly cwd?: string
+      /** The thread the file holds, as the address resolved it. */
+      readonly thread?: string
       /** The thread is retired (`retired.ts`), so its reopen asks the engine to lift that (`reopenRetired`). */
       readonly retired?: true
     }
@@ -72,7 +73,7 @@ export type LocalPlacement = {
  * for an existing thread's file); `done` is a refusal, or an existing thread that is live already and needs no open
  * (`deduplicated`), with the device that holds it.
  */
-type OpenFields = Pick<SessionOpenRequest, "cwd" | "sessionPath" | "forkFrom">
+type OpenFields = Pick<SessionOpenRequest, "cwd" | "sessionPath" | "forkFrom" | "worktree">
 
 /**
  * Why an alias stays the thread's name on its own device (#13104): no account holds it - the registry asks for a sign-in
@@ -153,6 +154,7 @@ export async function planCreate(
       creates: false,
       reopenedId: existing.thread,
       ...(existing.name === undefined ? {} : { previousName: existing.name }),
+      ...(existing.thread === undefined ? {} : { reopenedId: existing.thread }),
     }
   }
   if (value.thread !== undefined && value.device !== undefined)

@@ -121,12 +121,17 @@ export function createControls(context: ThreadCoreContext) {
         const found = await located(value.thread ?? "self", value.all_scope)
         if (found.kind === "error") return found.result
         const remote = options.remote
-        return await closeLocated(found, value, {
-          sessions: join(options.agentDir, "sessions"),
-          now: Date.now,
-          ...(remote === undefined ? {} : { holder: holderPort(remote) }),
-          ...(host.retireSession === undefined ? {} : { engine: host.retireSession }),
-        })
+        return await closeLocated(
+          found,
+          value,
+          {
+            sessions: join(options.agentDir, "sessions"),
+            now: Date.now,
+            ...(remote === undefined ? {} : { holder: holderPort(remote) }),
+            ...(host.retireSession === undefined ? {} : { engine: host.retireSession }),
+          },
+          store,
+        )
       }),
     handOver: (request: Scoped & { readonly thread: string; readonly to: string }): Promise<ThreadToolResult> =>
       guarded(
