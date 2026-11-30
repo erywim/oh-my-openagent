@@ -99,7 +99,12 @@ export async function closeLocated(
       if (onHolder.kind === "live") {
         const live = await holder.control(located.row)
         if (live.kind === "error") return live.result
-        return await closeLocated({ kind: "control", control: live.control, row: located.row }, value, retirement, store)
+        return await closeLocated(
+          { kind: "control", control: live.control, row: located.row },
+          value,
+          retirement,
+          store,
+        )
       }
       const refused = holderRefusal(onHolder, device, located.thread_id)
       if (refused !== undefined) return refused
